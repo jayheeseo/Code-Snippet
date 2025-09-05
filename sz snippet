@@ -1,0 +1,19 @@
+import time, json, re
+from google.genai.errors import ServerError
+
+for video_path in video_files:
+    fname = os.path.basename(video_path)
+    print(f"🔄 Processing {fname}...")
+
+    # Upload file
+    uploaded = analyzer.client.files.upload(file=video_path)
+    while uploaded.state.name == 'PROCESSING':
+        time.sleep(5)
+        uploaded = analyzer.client.files.get(name=uploaded.name)
+    if uploaded.state.name == 'FAILED':
+        raise RuntimeError(f"Upload failed for {fname}")
+
+    # Build prompt: ask each question
+    prompt = {
+        'file_name': fname,
+        'questions': {feat: q for feat, q in features.items()}
